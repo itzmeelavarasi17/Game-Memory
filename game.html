@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Memory Game</title>
+    <style>
+
+        body{
+            text-align:center;
+            font-family:Arial;
+        }
+
+        .game-board{
+            display:grid;
+            grid-template-columns:repeat(4,80px);
+            gap:10px;
+            justify-content:center;
+            margin-top:20px;
+        }
+
+        .card{
+            width:80px;
+            height:80px;
+            background:#4caf50;
+            color:white;
+            font-size:30px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            cursor:pointer;
+            border-radius:10px;
+        }
+
+        #result{
+            margin-top:20px;
+            font-size:30px;
+        }
+
+    </style>
+</head>
+<body>
+
+<h2 id="level"></h2>
+<h3>Time Left: <span id="timer"></span></h3>
+
+<div class="game-board"></div>
+
+<div id="result"></div>
+
+<br>
+
+<button onclick="history.back()">← Previous</button>
+<button onclick="location.href='index.html'">🏠 Home</button>
+
+<script>
+
+const level = localStorage.getItem("level");
+
+document.getElementById("level").innerText = "Level: " + level;
+
+// LEVEL SETUP
+let emojis = [];
+
+let time = 30;
+
+if(level === "easy"){
+    emojis = ["🐶","🐶","🐱","🐱"];
+    time = 20;
+}
+else if(level === "medium"){
+    emojis = ["🐶","🐶","🐱","🐱","🐼","🐼","🦁","🦁"];
+    time = 40;
+}
+else{
+    emojis = ["🐶","🐶","🐱","🐱","🐼","🐼","🦁","🦁","🐸","🐸","🐵","🐵"];
+    time = 60;
+}
+
+// shuffle
+emojis.sort(() => Math.random() - 0.5);
+
+const board = document.querySelector(".game-board");
+
+let first = null;
+let second = null;
+let lock = false;
+
+// CREATE CARDS
+emojis.forEach((emoji) => {
+
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.innerHTML = "?";
+    card.dataset.emoji = emoji;
+
+    card.addEventListener("click", () => {
+
+        if(lock || card.innerHTML !== "?") return;
+
+        card.innerHTML = emoji;
+
+        if(!first){
+            first = card;
+            return;
+        }
+
+        second = card;
+        lock = true;
+
+        if(first.dataset.emoji === second.dataset.emoji){
+            first = null;
+            second = null;
+            lock = false;
+
+            checkWin();
+        }
+        else{
+            setTimeout(() => {
+                first.innerHTML = "?";
+                second.innerHTML = "?";
+
+                first = null;
+                second = null;
+                lock = false;
+            },800);
+        }
+
+    });
+
+    board.appendChild(card);
+
+});
+
+// WIN CHECK
+function checkWin(){
+
+    let allCards = document.querySelectorAll(".card");
+
+    let win = true;
+
+    allCards.forEach(c => {
+        if(c.innerHTML === "?") win = false;
+    });
+
+    if(win){
+        document.getElementById("result").innerHTML =
+        "🎉 YOU WIN 🎉";
+        stop();
+    }
+}
+
+// TIMER
+document.getElementById("timer").innerText = time;
+
+let timer = setInterval(() => {
+
+    time--;
+    document.getElementById("timer").innerText = time;
+
+    if(time <= 0){
+        document.getElementById("result").innerHTML =
+        "😢 YOU LOSE";
+
+        stop();
+    }
+
+},1000);
+
+function stop(){
+    clearInterval(timer);
+
+    document.querySelectorAll(".card")
+    .forEach(c => c.style.pointerEvents = "none");
+}
+
+</script>
+
+</body>
+</html>
